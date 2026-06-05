@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hukuk Bürosu Yönetim Paneli</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="page-header">
+      <h1>Hukuk Bürosu Yönetim Paneli</h1>
+      <p>Müvekkil, avukat, dava ve işlem kayıtlarını tek yerden yönetin.</p>
+    </header>
+
+    <section class="section">
+      <h2>Veri Görüntüle</h2>
+      <div class="btn-toolbar">
+        <button type="button" data-list="clients">Clients</button>
+        <button type="button" data-list="lawyers">Lawyers</button>
+        <button type="button" data-list="cases">Cases</button>
+        <button type="button" data-list="hearings">Hearings</button>
+        <button type="button" data-list="documents">Documents</button>
+        <button type="button" data-list="payments">Payments</button>
+        <button type="button" data-list="open_cases">Open Cases</button>
+        <button type="button" data-list="case_full_report">Case Report</button>
+      </div>
+
+      <div id="clients-filters" class="filter-bar" hidden>
+        <button type="button" data-client-filter="Active">Active Clients</button>
+        <button type="button" data-client-filter="inactive">Inactive Clients</button>
+      </div>
+
+      <div id="lawyers-filters" class="filter-bar" hidden>
+        <button type="button" data-lawyer-filter="Active">Active Lawyers</button>
+        <button type="button" data-lawyer-filter="inactive">Inactive Lawyers</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Kayıt Ekle</h2>
+      <div class="forms-grid">
+        <article class="form-card">
+          <h3>Add Client</h3>
+          <form id="form-client">
+            <label>First name <input name="first_name" required></label>
+            <label>Last name <input name="last_name" required></label>
+            <label>Email <input name="email" type="email" required></label>
+            <label>Phone <input name="phone" required></label>
+            <label>TC No <input name="tc_no" required></label>
+            <label>Registration Date <input name="registration_date" type="date" required></label>
+            <label>Status
+              <select name="status">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+                <option value="Left">Left</option>
+              </select>
+            </label>
+            <button type="submit">Add Client</button>
+          </form>
+        </article>
+
+        <article class="form-card">
+          <h3>Add Lawyer</h3>
+          <form id="form-lawyer">
+            <label>First name <input name="first_name" required></label>
+            <label>Last name <input name="last_name" required></label>
+            <label>Specialization <input name="specialization" required></label>
+            <label>Baro No <input name="baro_no" required></label>
+            <label>Hire Date <input name="hire_date" type="date" required></label>
+            <label>Status
+              <select name="status">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+                <option value="Left">Left</option>
+              </select>
+            </label>
+            <button type="submit">Add Lawyer</button>
+          </form>
+        </article>
+
+        <article class="form-card">
+          <h3>Add Case</h3>
+          <form id="form-case">
+            <label>Case number <input name="case_number" required></label>
+            <label>Client
+              <select name="client_id" id="case-client-select" required>
+                <option value="">Loading clients...</option>
+              </select>
+            </label>
+            <label>Lawyer
+              <select name="lawyer_id" id="case-lawyer-select" required>
+                <option value="">Loading lawyers...</option>
+              </select>
+            </label>
+            <label>Case type <input name="case_type" required></label>
+            <label>Opening Date <input name="opening_date" type="date" required></label>
+            <label>Status
+              <select name="status" required>
+                <option value="Open">Open</option>
+                <option value="Closed">Closed</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </label>
+            <button type="submit">Add Case</button>
+          </form>
+        </article>
+
+        <article class="form-card">
+          <h3>Add Hearing</h3>
+          <form id="form-hearing">
+            <label>Case
+              <select name="case_id" id="hearing-case-select" required>
+                <option value="">Loading cases...</option>
+              </select>
+            </label>
+            <label>Hearing Date <input name="hearing_date" type="date" required></label>
+            <label>Court Name <input name="court_name" required></label>
+            <label>Result <input name="result" required></label>
+            <button type="submit">Add Hearing</button>
+          </form>
+        </article>
+
+        <article class="form-card">
+          <h3>Add Document</h3>
+          <form id="form-document">
+            <label>Case
+              <select name="case_id" id="document-case-select" required>
+                <option value="">Loading cases...</option>
+              </select>
+            </label>
+            <label>Document Name <input name="document_name" required></label>
+            <label>Upload Date <input name="upload_date" type="date" required></label>
+            <button type="submit">Add Document</button>
+          </form>
+        </article>
+
+        <article class="form-card">
+          <h3>Add Payment</h3>
+          <form id="form-payment">
+            <label>Case
+              <select name="case_id" id="payment-case-select" required>
+                <option value="">Loading cases...</option>
+              </select>
+            </label>
+            <label>Amount <input name="amount" type="number" step="0.01" min="0" required></label>
+            <label>Payment Date <input name="payment_date" type="date" required></label>
+            <label>Payment Method
+              <select name="payment_method" required>
+                <option value="">Select method</option>
+                <option value="Cash">Cash</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </label>
+            <button type="submit">Add Payment</button>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Sonuçlar</h2>
+      <p id="message" class="message"></p>
+      <div id="table-area" class="table-wrapper"></div>
+    </section>
+
+    <section class="section">
+      <h2>System Activity (All Logs)</h2>
+      <div class="log-filters">
+        <label>
+          Entity Type
+          <select id="log-filter-entity-type">
+            <option value="">All entities</option>
+            <option value="cases">cases</option>
+            <option value="clients">clients</option>
+            <option value="lawyers">lawyers</option>
+            <option value="payments">payments</option>
+            <option value="hearings">hearings</option>
+            <option value="documents">documents</option>
+          </select>
+        </label>
+        <label>
+          Action
+          <select id="log-filter-action">
+            <option value="">All actions</option>
+            <option value="INSERT">INSERT</option>
+            <option value="UPDATE">UPDATE</option>
+            <option value="DELETE">DELETE</option>
+          </select>
+        </label>
+        <button type="button" id="btn-load-logs">Load Logs</button>
+      </div>
+      <p id="all-logs-message" class="message"></p>
+      <div id="all-logs-table-area" class="table-wrapper"></div>
+    </section>
+  </div>
+
+  <script>
+    const API =
+      window.location.protocol === 'file:'
+        ? 'http://localhost:3000'
+        : window.location.origin;
+    const tableArea = document.getElementById('table-area');
+    const message = document.getElementById('message');
+
+    const listUrls = {
+      clients: API + '/clients',
+      lawyers: API + '/lawyers',
+      cases: API + '/cases',
+      hearings: API + '/hearings',
+      documents: API + '/documents',
+      payments: API + '/payments',
+      open_cases: API + '/open_cases',
+      case_full_report: API + '/case_full_report',
+    };
+
+    const STATUS_OPTIONS = ['Active', 'Inactive', 'Left'];
+    const ACTIVE_STATUS = 'Active';
+
+    const deleteConfig = {
+      clients: { idField: 'client_id', url: API + '/clients' },
+      lawyers: { idField: 'lawyer_id', url: API + '/lawyers' },
+      cases: { idField: 'case_id', url: API + '/cases' },
+      hearings: { idField: 'hearing_id', url: API + '/hearings' },
+      documents: { idField: 'document_id', url: API + '/documents' },
+      payments: { idField: 'payment_id', url: API + '/payments' },
+    };
+
+    const tableColumns = {
+      hearings: [
+        'hearing_id',
+        'case_id',
+        'case_number',
+        'hearing_date',
+        'court_name',
+        'result',
+      ],
+      documents: [
+        'document_id',
+        'case_id',
+        'case_number',
+        'document_name',
+        'upload_date',
+      ],
+      payments: [
+        'payment_id',
+        'case_id',
+        'case_number',
+        'amount',
+        'payment_date',
+        'payment_method',
+      ],
+    };
+
+    let currentList = null;
+    let clientFilter = ACTIVE_STATUS;
+    let lawyerFilter = ACTIVE_STATUS;
+
+    const clientsFilters = document.getElementById('clients-filters');
+    const lawyersFilters = document.getElementById('lawyers-filters');
+    const caseClientSelect = document.getElementById('case-client-select');
+    const caseLawyerSelect = document.getElementById('case-lawyer-select');
+    const hearingCaseSelect = document.getElementById('hearing-case-select');
+    const documentCaseSelect = document.getElementById('document-case-select');
+    const paymentCaseSelect = document.getElementById('payment-case-select');
+    const linkedCaseSelects = [
+      hearingCaseSelect,
+      documentCaseSelect,
+      paymentCaseSelect,
+    ].filter(Boolean);
+
+    function setMessage(el, text, type) {
+      el.textContent = text;
+      el.classList.remove('message-error', 'message-success');
+      if (type === 'error') el.classList.add('message-error');
+      if (type === 'success') el.classList.add('message-success');
+    }
+
+    function caseLabel(caseRow) {
+      const number = caseRow.case_number || ('Case #' + caseRow.case_id);
+      return number + ' (' + caseRow.case_id + ')';
+    }
+
+    function personLabel(person, idField) {
+      return person.first_name + ' ' + person.last_name + ' (' + person[idField] + ')';
+    }
+
+    function buildListUrl(key) {
+      if (key === 'clients') {
+        return listUrls.clients + '?status=' + encodeURIComponent(clientFilter);
+      }
+      if (key === 'lawyers') {
+        return listUrls.lawyers + '?status=' + encodeURIComponent(lawyerFilter);
+      }
+      return listUrls[key];
+    }
+
+    function updateFilterPanels(key) {
+      clientsFilters.hidden = key !== 'clients';
+      lawyersFilters.hidden = key !== 'lawyers';
+    }
+
+    async function loadCaseDropdowns() {
+      try {
+        const [clientsRes, lawyersRes] = await Promise.all([
+          fetch(API + '/clients?status=' + encodeURIComponent(ACTIVE_STATUS)),
+          fetch(API + '/lawyers?status=' + encodeURIComponent(ACTIVE_STATUS)),
+        ]);
+
+        if (!clientsRes.ok || !lawyersRes.ok) {
+          throw new Error('Failed to load active clients or lawyers');
+        }
+
+        const clients = await clientsRes.json();
+        const lawyers = await lawyersRes.json();
+
+        caseClientSelect.innerHTML = '';
+        caseLawyerSelect.innerHTML = '';
+
+        if (clients.length === 0) {
+          caseClientSelect.innerHTML = '<option value="">No active clients</option>';
+        } else {
+          const clientPlaceholder = document.createElement('option');
+          clientPlaceholder.value = '';
+          clientPlaceholder.textContent = 'Select client';
+          caseClientSelect.appendChild(clientPlaceholder);
+
+          for (const client of clients) {
+            const option = document.createElement('option');
+            option.value = client.client_id;
+            option.textContent = personLabel(client, 'client_id');
+            caseClientSelect.appendChild(option);
+          }
+        }
+
+        if (lawyers.length === 0) {
+          caseLawyerSelect.innerHTML = '<option value="">No active lawyers</option>';
+        } else {
+          const lawyerPlaceholder = document.createElement('option');
+          lawyerPlaceholder.value = '';
+          lawyerPlaceholder.textContent = 'Select lawyer';
+          caseLawyerSelect.appendChild(lawyerPlaceholder);
+
+          for (const lawyer of lawyers) {
+            const option = document.createElement('option');
+            option.value = lawyer.lawyer_id;
+            option.textContent = personLabel(lawyer, 'lawyer_id');
+            caseLawyerSelect.appendChild(option);
+          }
+        }
+      } catch (err) {
+        caseClientSelect.innerHTML = '<option value="">Error loading clients</option>';
+        caseLawyerSelect.innerHTML = '<option value="">Error loading lawyers</option>';
+      }
+    }
+
+    function fillCaseSelect(select, cases, emptyMessage) {
+      select.innerHTML = '';
+
+      if (cases.length === 0) {
+        select.innerHTML = '<option value="">' + emptyMessage + '</option>';
+        return;
+      }
+
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Select case';
+      select.appendChild(placeholder);
+
+      for (const caseRow of cases) {
+        const option = document.createElement('option');
+        option.value = caseRow.case_id;
+        option.textContent = caseLabel(caseRow);
+        select.appendChild(option);
+      }
+    }
+
+    async function loadLinkedCaseDropdowns() {
+      if (linkedCaseSelects.length === 0) {
+        return;
+      }
+
+      try {
+        const response = await fetch(API + '/cases');
+        const cases = await response.json();
+
+        if (!response.ok) {
+          throw new Error(cases.error || 'Failed to load cases');
+        }
+
+        if (!Array.isArray(cases)) {
+          throw new Error('Invalid cases response');
+        }
+
+        for (const select of linkedCaseSelects) {
+          fillCaseSelect(select, cases, 'No cases available');
+        }
+      } catch (err) {
+        console.error('loadLinkedCaseDropdowns:', err);
+        for (const select of linkedCaseSelects) {
+          select.innerHTML =
+            '<option value="">Error loading cases: ' + err.message + '</option>';
+        }
+      }
+    }
+
+    function clearTable() {
+      tableArea.innerHTML = '';
+      setMessage(message, '', null);
+    }
+
+    function formatCell(value) {
+      if (value === null || value === undefined) return '';
+      if (typeof value === 'object') return JSON.stringify(value);
+      return String(value);
+    }
+
+    function buildTable(rows, listKey) {
+      const headers = tableColumns[listKey] || Object.keys(rows[0]);
+      const canDelete = deleteConfig[listKey];
+      const table = document.createElement('table');
+      table.className = 'data-table';
+
+      const thead = document.createElement('thead');
+      const headerRow = document.createElement('tr');
+      for (const header of headers) {
+        const th = document.createElement('th');
+        th.textContent = header;
+        headerRow.appendChild(th);
+      }
+      if (canDelete) {
+        const th = document.createElement('th');
+        th.textContent = 'Actions';
+        headerRow.appendChild(th);
+      }
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      for (const row of rows) {
+        const tr = document.createElement('tr');
+        for (const header of headers) {
+          const td = document.createElement('td');
+          td.textContent = formatCell(row[header]);
+          tr.appendChild(td);
+        }
+        if (canDelete) {
+          const td = document.createElement('td');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-delete';
+          btn.textContent = 'Delete';
+          btn.addEventListener('click', async () => {
+            await deleteRow(listKey, row[canDelete.idField]);
+          });
+          td.appendChild(btn);
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+
+      tableArea.appendChild(table);
+    }
+
+    async function deleteRow(listKey, id) {
+      if (!confirm('Are you sure you want to delete this record?')) {
+        return;
+      }
+
+      const cfg = deleteConfig[listKey];
+
+      try {
+        setMessage(message, 'Deleting...', null);
+        const response = await fetch(cfg.url + '/' + id, { method: 'DELETE' });
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Delete failed');
+        }
+
+        setMessage(message, data.message || 'Deleted successfully.', 'success');
+        await loadCaseDropdowns();
+        await loadLinkedCaseDropdowns();
+        await loadList(listKey);
+      } catch (err) {
+        setMessage(message, 'Error: ' + err.message, 'error');
+      }
+    }
+
+    async function loadList(key) {
+      clearTable();
+      currentList = key;
+      updateFilterPanels(key);
+      setMessage(message, 'Loading...', null);
+
+      try {
+        const response = await fetch(buildListUrl(key));
+        if (!response.ok) {
+          throw new Error('Request failed: ' + response.status);
+        }
+
+        const data = await response.json();
+
+        if (key === 'clients') {
+          setMessage(
+            message,
+            clientFilter === ACTIVE_STATUS
+              ? 'Showing: clients with status = Active'
+              : 'Showing: clients with status != Active',
+            null
+          );
+        } else if (key === 'lawyers') {
+          setMessage(
+            message,
+            lawyerFilter === ACTIVE_STATUS
+              ? 'Showing: lawyers with status = Active'
+              : 'Showing: lawyers with status != Active',
+            null
+          );
+        } else {
+          setMessage(message, 'Showing: ' + key, null);
+        }
+
+        if (!Array.isArray(data) || data.length === 0) {
+          setMessage(message, message.textContent + ' (no data)', null);
+          return;
+        }
+
+        buildTable(data, key);
+      } catch (err) {
+        setMessage(message, 'Error: ' + err.message, 'error');
+      }
+    }
+
+    async function postData(url, body) {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        const detail = data.error || data.message || response.status;
+        throw new Error(detail);
+      }
+
+      return data;
+    }
+
+    document.querySelectorAll('button[data-list]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const key = btn.getAttribute('data-list');
+        if (key === 'clients') clientFilter = ACTIVE_STATUS;
+        if (key === 'lawyers') lawyerFilter = ACTIVE_STATUS;
+        await loadList(key);
+      });
+    });
+
+    document.querySelectorAll('button[data-client-filter]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        clientFilter = btn.getAttribute('data-client-filter');
+        currentList = 'clients';
+        updateFilterPanels('clients');
+        await loadList('clients');
+      });
+    });
+
+    document.querySelectorAll('button[data-lawyer-filter]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        lawyerFilter = btn.getAttribute('data-lawyer-filter');
+        currentList = 'lawyers';
+        updateFilterPanels('lawyers');
+        await loadList('lawyers');
+      });
+    });
+
+    document.getElementById('form-client').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearTable();
+
+      const form = e.target;
+      const body = {
+        first_name: form.first_name.value,
+        last_name: form.last_name.value,
+        email: form.email.value,
+        phone: form.phone.value,
+        tc_no: form.tc_no.value,
+        registration_date: form.registration_date.value,
+        status: form.status.value,
+      };
+
+      if (!body.registration_date) {
+        setMessage(message, 'Error: Registration Date is required.', 'error');
+        return;
+      }
+
+      try {
+        setMessage(message, 'Saving client...', null);
+        const result = await postData(API + '/clients', body);
+        setMessage(message, result.message || 'Client added.', 'success');
+        form.reset();
+        await loadCaseDropdowns();
+        if (currentList === 'clients') {
+          await loadList('clients');
+        }
+      } catch (err) {
+        setMessage(message, 'Error: ' + err.message, 'error');
+      }
+    });
+
+    document.getElementById('form-lawyer').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearTable();
+
+      const form = e.target;
+      const body = {
+        first_name: form.first_name.value,
+        last_name: form.last_name.value,
+        specialization: form.specialization.value,
+        baro_no: form.baro_no.value,
+        hire_date: form.hire_date.value,
+        status: form.status.value,
+      };
+
+      if (!body.hire_date) {
+        setMessage(message, 'Error: Hire Date is required.', 'error');
+        return;
+      }
+
+      try {
+        setMessage(message, 'Saving lawyer...', null);
+        const result = await postData(API + '/lawyers', body);
+        setMessage(message, result.message || 'Lawyer added.', 'success');
+        form.reset();
+        await loadCaseDropdowns();
+        if (currentList === 'lawyers') {
+          await loadList('lawyers');
+        }
+      } catch (err) {
+        setMessage(message, 'Error: ' + err.message, 'error');
+      }
+    });
+
+    document.getElementById('form-case').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearTable();
+
+      const form = e.target;
+      if (!form.client_id.value || !form.lawyer_id.value) {
+        setMessage(message, 'Error: Select a client and lawyer with status = Active.', 'error');
+        return;
+      }
+
+      if (!form.opening_date.value) {
+        setMessage(message, 'Error: Opening Date is required.', 'error');
+        return;
+      }
+
+      const body = {
+        case_number: form.case_number.value,
+        client_id: Number(form.client_id.value),
+        lawyer_id: Number(form.lawyer_id.value),
+        case_type: form.case_type.value,
+        opening_date: form.opening_date.value,
+        status: form.status.value,
+      };
+
+      try {
+        setMessage(message, 'Saving case...', null);
+        await postData(API + '/cases', body);
+        setMessage(message, 'Case added successfully.', 'success');
+        form.reset();
+        await loadCaseDropdowns();
+        await loadLinkedCaseDropdowns();
+        await loadList('cases');
+      } catch (err) {
+        setMessage(message, 'Error: ' + err.message, 'error');
+      }
+    });
+
+    document.getElementById('form-hearing').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearTable();
+
+      const form = e.target;
+
+      if (!form.case_id.value) {
+        setMessage(message, 'Error: Select a case.', 'error');
+        return;
+      }
+
+      if (!form.hearing_date.value) {
+        setMessage(message, 'Error: Hearing Date is required.', 'error');
+        return;
+      }
+
+      const body = {
+        case_id: Number(form.case_id.value),
+        hearing_date: form.hearing_date.value,
+        court_name: form.court_name.value,
+        result: form.result.value,
+      };
+
+      try {
+        setMessage(message, 'Saving hearing...', null);
+        const result = await postData(API + '/hearings', body);
+        setMessage(message, result.message || 'Hearing added.', 'success');
+        form.reset();
+        await loadLinkedCaseDropdowns();
+        await loadList('hearings');
+      } catch (err) {
+        setMessage(message, 'Error: ' + err.message, 'error');
+      }
+    });
+
+    document.getElementById('form-document').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearTable();
+
+      const form = e.target;
+
+      if (!form.case_id.value) {
+        setMessage(message, 'Error: Select a case.', 'error');
+        return;
+      }
+
+      if (!form.upload_date.value) {
+        setMessage(message, 'Error: Upload Date is required.', 'error');
+        return;
+      }
+
+      const body = {
+        case_id: Number(form.case_id.value),
+        document_name: form.document_name.value,
+        upload_date: form.upload_date.value,
+      };
+
+      try {
+        setMessage(message, 'Saving document...', null);
+        const result = await postData(API + '/documents', body);
+        setMessage(message, result.message || 'Document added.', 'success');
+        form.reset();
+        await loadLinkedCaseDropdowns();
+        await loadList('documents');
+      } catch (err) {
+        setMessage(message, 'Error: ' + err.message, 'error');
+      }
+    });
+
+    document.getElementById('form-payment').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearTable();
+
+      const form = e.target;
+
+      if (!form.case_id.value) {
+        setMessage(message, 'Error: Select a case.', 'error');
+        return;
+      }
+
+      if (!form.payment_date.value) {
+        setMessage(message, 'Error: Payment Date is required.', 'error');
+        return;
+      }
+
+      if (!form.payment_method.value) {
+        setMessage(message, 'Error: Payment Method is required.', 'error');
+        return;
+      }
+
+      const body = {
+        case_id: Number(form.case_id.value),
+        amount: Number(form.amount.value),
+        payment_date: form.payment_date.value,
+        payment_method: form.payment_method.value,
+      };
+
+      try {
+        setMessage(message, 'Saving payment...', null);
+        const result = await postData(API + '/payments', body);
+        setMessage(message, result.message || 'Payment added.', 'success');
+        form.reset();
+        await loadLinkedCaseDropdowns();
+        await loadList('payments');
+      } catch (err) {
+        setMessage(message, 'Error: ' + err.message, 'error');
+      }
+    });
+
+    const allLogsMessage = document.getElementById('all-logs-message');
+    const allLogsTableArea = document.getElementById('all-logs-table-area');
+    const logFilterEntityType = document.getElementById('log-filter-entity-type');
+    const logFilterAction = document.getElementById('log-filter-action');
+
+    function formatLogDate(value) {
+      if (!value) return '';
+      const date = new Date(value);
+      if (isNaN(date.getTime())) return String(value);
+      return date.toLocaleString();
+    }
+
+    function createBadge(text, className) {
+      const span = document.createElement('span');
+      span.className = 'log-badge ' + className;
+      span.textContent = text;
+      return span;
+    }
+
+    function actionBadgeClass(action) {
+      const value = String(action || '').toUpperCase();
+      if (value === 'INSERT') return 'log-action-insert';
+      if (value === 'UPDATE') return 'log-action-update';
+      if (value === 'DELETE') return 'log-action-delete';
+      return 'log-action-default';
+    }
+
+    function entityBadgeClass(entityType) {
+      return 'log-entity-' + String(entityType || 'unknown').toLowerCase();
+    }
+
+    function buildAllLogsTable(rows) {
+      allLogsTableArea.innerHTML = '';
+      const table = document.createElement('table');
+      table.className = 'data-table log-table';
+
+      const headers = [
+        'Entity Type',
+        'Action',
+        'Entity ID',
+        'Description',
+        'Created At',
+      ];
+
+      const thead = document.createElement('thead');
+      const headerRow = document.createElement('tr');
+      for (const header of headers) {
+        const th = document.createElement('th');
+        th.textContent = header;
+        headerRow.appendChild(th);
+      }
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      for (const row of rows) {
+        const tr = document.createElement('tr');
+
+        const tdEntity = document.createElement('td');
+        tdEntity.appendChild(
+          createBadge(
+            String(row.entity_type || '').toUpperCase(),
+            entityBadgeClass(row.entity_type)
+          )
+        );
+        tr.appendChild(tdEntity);
+
+        const tdAction = document.createElement('td');
+        tdAction.appendChild(
+          createBadge(
+            String(row.action || '').toUpperCase(),
+            actionBadgeClass(row.action)
+          )
+        );
+        tr.appendChild(tdAction);
+
+        const tdEntityId = document.createElement('td');
+        tdEntityId.textContent = row.entity_id != null ? '#' + row.entity_id : '';
+        tr.appendChild(tdEntityId);
+
+        const tdDescription = document.createElement('td');
+        tdDescription.textContent = row.description || '';
+        tr.appendChild(tdDescription);
+
+        const tdCreated = document.createElement('td');
+        tdCreated.textContent = formatLogDate(row.created_at);
+        tr.appendChild(tdCreated);
+
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+
+      allLogsTableArea.appendChild(table);
+    }
+
+    function buildAllLogsUrl() {
+      const params = new URLSearchParams();
+      if (logFilterEntityType.value) {
+        params.set('entity_type', logFilterEntityType.value);
+      }
+      if (logFilterAction.value) {
+        params.set('action', logFilterAction.value);
+      }
+      const query = params.toString();
+      return API + '/all_logs' + (query ? '?' + query : '');
+    }
+
+    async function loadAllLogs() {
+      allLogsTableArea.innerHTML = '';
+      setMessage(allLogsMessage, 'Loading...', null);
+
+      try {
+        const response = await fetch(buildAllLogsUrl());
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Request failed: ' + response.status);
+        }
+
+        if (!Array.isArray(data) || data.length === 0) {
+          setMessage(allLogsMessage, 'No activity logs found.', null);
+          return;
+        }
+
+        setMessage(allLogsMessage, 'Showing ' + data.length + ' log entries', 'success');
+        buildAllLogsTable(data);
+      } catch (err) {
+        setMessage(allLogsMessage, 'Error: ' + err.message, 'error');
+      }
+    }
+
+    document.getElementById('btn-load-logs').addEventListener('click', loadAllLogs);
+
+    loadCaseDropdowns();
+    loadLinkedCaseDropdowns();
+  </script>
+</body>
+</html>
